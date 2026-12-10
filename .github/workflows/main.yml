@@ -1,0 +1,40 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Télécharger le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extraire le projet
+        run: |
+          mkdir -p source
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+          test -n "$ZIP"
+          unzip -o "$ZIP" -d source
+
+      - name: Construire APK
+        run: |
+          GRADLE=$(find source -name gradlew -type f | head -n 1)
+          test -n "$GRADLE"
+          DIR=$(dirname "$GRADLE")
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
